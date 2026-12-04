@@ -1,6 +1,7 @@
 package com.unsis.legalhub.content;
 
 import com.unsis.legalhub.subtopic.Subtopic;
+import com.unsis.legalhub.topic.Topic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -18,15 +19,19 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 @Entity
-@Table(name = "subtopic_content")
-public class SubtopicContent {
+@Table(name = "contents")
+public class Content {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "subtopic_id", nullable = false, unique = true)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "topic_id")
+    private Topic topic;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subtopic_id")
     private Subtopic subtopic;
 
     @Column(name = "html_body", nullable = false, columnDefinition = "TEXT")
@@ -51,10 +56,14 @@ public class SubtopicContent {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    public SubtopicContent() {
+    public Content() {
     }
 
-    public SubtopicContent(Subtopic subtopic) {
+    public Content(Topic topic) {
+        this.topic = topic;
+    }
+
+    public Content(Subtopic subtopic) {
         this.subtopic = subtopic;
     }
 
@@ -70,8 +79,8 @@ public class SubtopicContent {
     }
 
     public Long getId() { return id; }
+    public Topic getTopic() { return topic; }
     public Subtopic getSubtopic() { return subtopic; }
-    public void setSubtopic(Subtopic subtopic) { this.subtopic = subtopic; }
     public String getHtmlBody() { return htmlBody; }
     public void setHtmlBody(String htmlBody) { this.htmlBody = htmlBody; }
     public String getApaReferences() { return apaReferences; }

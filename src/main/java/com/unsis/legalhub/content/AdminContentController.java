@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/admin/subtopics/{subtopicId}/content")
+@RequestMapping("/api/v1/admin")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminContentController {
 
@@ -21,10 +21,17 @@ public class AdminContentController {
         this.contentService = contentService;
     }
 
-    @PutMapping
-    public ContentResponse upsert(
+    @PutMapping("/subtopics/{subtopicId}/content")
+    public ContentResponse upsertForSubtopic(
             @PathVariable Long subtopicId,
             @Valid @RequestBody ContentRequest request) {
-        return contentService.upsert(subtopicId, request);
+        return contentService.upsertForSubtopic(subtopicId, request);
+    }
+
+    @PutMapping("/topics/{topicId}/content")
+    public ContentResponse upsertForTopic(
+            @PathVariable Long topicId,
+            @Valid @RequestBody ContentRequest request) {
+        return contentService.upsertForTopic(topicId, request);
     }
 }

@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/subtopics/{subtopicId}/content")
+@RequestMapping("/api/v1")
 public class ContentController {
 
     private final ContentService contentService;
@@ -16,8 +16,13 @@ public class ContentController {
         this.contentService = contentService;
     }
 
-    @GetMapping
-    public ContentAggregateResponse getAggregate(@PathVariable Long subtopicId) {
-        return contentService.getAggregate(subtopicId);
+    @GetMapping("/subtopics/{subtopicId}/content")
+    public ContentAggregateResponse getSubtopicAggregate(@PathVariable Long subtopicId) {
+        return contentService.getSubtopicAggregate(subtopicId);
+    }
+
+    @GetMapping("/topics/{topicId}/content")
+    public ContentAggregateResponse getTopicAggregate(@PathVariable Long topicId) {
+        return contentService.getTopicAggregate(topicId);
     }
 }

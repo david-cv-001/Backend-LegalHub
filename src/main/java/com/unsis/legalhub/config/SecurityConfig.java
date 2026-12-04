@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/units",
                                 "/api/v1/units/**",
+                                "/api/v1/topics/**",
                                 "/api/v1/subtopics/**").permitAll()
                         .requestMatchers(
                                 "/swagger-ui.html",

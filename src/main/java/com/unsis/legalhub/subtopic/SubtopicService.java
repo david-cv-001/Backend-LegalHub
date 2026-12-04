@@ -6,8 +6,8 @@ import com.unsis.legalhub.common.exception.NotFoundException;
 import com.unsis.legalhub.subtopic.dto.SubtopicRequest;
 import com.unsis.legalhub.subtopic.dto.SubtopicResponse;
 import com.unsis.legalhub.subtopic.dto.SubtopicUpdateRequest;
-import com.unsis.legalhub.unit.Unit;
-import com.unsis.legalhub.unit.UnitRepository;
+import com.unsis.legalhub.topic.Topic;
+import com.unsis.legalhub.topic.TopicRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,40 +17,49 @@ import java.util.regex.Pattern;
 @Service
 public class SubtopicService {
 
-    private static final Pattern CODE_SEGMENT_PATTERN = Pattern.compile("^[0-9]+(\\.[0-9]+)+$");
+    private static final Pattern CODE_PATTERN = Pattern.compile("^[0-9]+\\.[0-9]+\\.[0-9]+$");
 
     private final SubtopicRepository subtopicRepository;
-    private final UnitRepository unitRepository;
+    private final TopicRepository topicRepository;
 
-    public SubtopicService(SubtopicRepository subtopicRepository, UnitRepository unitRepository) {
+    public SubtopicService(
+            SubtopicRepository subtopicRepository,
+            TopicRepository topicRepository) {
         this.subtopicRepository = subtopicRepository;
-        this.unitRepository = unitRepository;
+        this.topicRepository = topicRepository;
     }
 
     @Transactional(readOnly = true)
-    public List<SubtopicResponse> findByUnitId(Long unitId) {
-        if (!unitRepository.existsById(unitId)) {
-            throw new NotFoundException("Unit not found");
+    public List<SubtopicResponse> findByTopicId(Long topicId) {
+        if (!topicRepository.existsById(topicId)) {
+            throw new NotFoundException("Topic not found");
         }
-        return subtopicRepository.findByUnitIdOrdered(unitId).stream()
+        return subtopicRepository.findByTopicIdOrdered(topicId).stream()
                 .map(SubtopicResponse::from)
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public SubtopicResponse findById(Long subtopicId) {
+        Subtopic subtopic = subtopicRepository.findById(subtopicId)
+                .orElseThrow(() -> new NotFoundException("Subtopic not found"));
+        return SubtopicResponse.from(subtopic);
+    }
+
     @Transactional
     public SubtopicResponse create(SubtopicRequest request) {
-        Unit unit = unitRepository.findById(request.unitId())
-                .orElseThrow(() -> new NotFoundException("Unit not found"));
+        Topic topic = topicRepository.findById(request.topicId())
+                .orElseThrow(() -> new NotFoundException("Topic not found"));
 
         String code = request.code().trim();
         String title = request.title().trim();
-        validateCodeMatchesUnit(code, unit.getUnitNumber());
+        validateCodeMatchesTopic(code, topic.getCode());
 
-        if (subtopicRepository.existsByUnitIdAndCode(unit.getId(), code)) {
-            throw new ConflictException("A subtopic with this code already exists in the unit");
+        if (subtopicRepository.existsByTopicIdAndCode(topic.getId(), code)) {
+            throw new ConflictException("A subtopic with this code already exists in the topic");
         }
 
-        Subtopic subtopic = new Subtopic(unit, code, title);
+        Subtopic subtopic = new Subtopic(topic, code, title);
         return SubtopicResponse.from(subtopicRepository.save(subtopic));
     }
 
@@ -61,17 +70,17 @@ public class SubtopicService {
 
         String code = request.code().trim();
         String title = request.title().trim();
-        Integer unitNumber = subtopic.getUnit().getUnitNumber();
-        validateCodeMatchesUnit(code, unitNumber);
+        String topicCode = subtopic.getTopic().getCode();
+        validateCodeMatchesTopic(code, topicCode);
 
-        Long unitId = subtopic.getUnit().getId();
-        if (subtopicRepository.existsByUnitIdAndCodeAndIdNot(unitId, code, subtopicId)) {
-            throw new ConflictException("A subtopic with this code already exists in the unit");
+        Long topicId = subtopic.getTopic().getId();
+        if (subtopicRepository.existsByTopicIdAndCodeAndIdNot(topicId, code, subtopicId)) {
+            throw new ConflictException("A subtopic with this code already exists in the topic");
         }
 
         subtopic.setCode(code);
         subtopic.setTitle(title);
-        return SubtopicResponse.from(subtopicRepository.save(subtopic));
+        return SubtopicResponse.from(subtopicRepository.saveAndFlush(subtopic));
     }
 
     @Transactional
@@ -81,16 +90,16 @@ public class SubtopicService {
         subtopicRepository.delete(subtopic);
     }
 
-    private void validateCodeMatchesUnit(String code, Integer unitNumber) {
-        if (!CODE_SEGMENT_PATTERN.matcher(code).matches()) {
+    private void validateCodeMatchesTopic(String code, String topicCode) {
+        if (!CODE_PATTERN.matcher(code).matches()) {
             throw new BadRequestException(
-                    "Subtopic code must be hierarchical and numeric, for example: " + unitNumber + ".1");
+                    "Subtopic code must have three numeric levels, for example: " + topicCode + ".1");
         }
 
-        String prefix = unitNumber + ".";
+        String prefix = topicCode + ".";
         if (!code.startsWith(prefix)) {
             throw new BadRequestException(
-                    "Subtopic code must start with the unit number prefix '" + prefix + "'");
+                    "Subtopic code must start with the topic code prefix '" + prefix + "'");
         }
     }
 }

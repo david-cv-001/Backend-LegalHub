@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 public record SubtopicRequest(
         @NotNull(message = "must not be null")
-        Long unitId,
+        Long topicId,
 
         @NotBlank(message = "must not be blank")
         @Size(max = 20, message = "size must be less than or equal to 20")

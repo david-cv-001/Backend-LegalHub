@@ -7,6 +7,7 @@ import java.time.Instant;
 public record SubtopicResponse(
         Long id,
         Long unitId,
+        Long topicId,
         String code,
         String title,
         Instant createdAt,
@@ -15,7 +16,8 @@ public record SubtopicResponse(
     public static SubtopicResponse from(Subtopic subtopic) {
         return new SubtopicResponse(
                 subtopic.getId(),
-                subtopic.getUnit().getId(),
+                subtopic.getTopic().getUnit().getId(),
+                subtopic.getTopic().getId(),
                 subtopic.getCode(),
                 subtopic.getTitle(),
                 subtopic.getCreatedAt(),

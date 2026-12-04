@@ -25,12 +25,20 @@ public class AdminCardController {
         this.cardService = cardService;
     }
 
+    @PostMapping("/topics/{topicId}/cards")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CardResponse createForTopic(
+            @PathVariable Long topicId,
+            @Valid @RequestBody CardRequest request) {
+        return cardService.createForTopic(topicId, request);
+    }
+
     @PostMapping("/subtopics/{subtopicId}/cards")
     @ResponseStatus(HttpStatus.CREATED)
-    public CardResponse create(
+    public CardResponse createForSubtopic(
             @PathVariable Long subtopicId,
             @Valid @RequestBody CardRequest request) {
-        return cardService.create(subtopicId, request);
+        return cardService.createForSubtopic(subtopicId, request);
     }
 
     @PutMapping("/cards/{cardId}")

@@ -25,12 +25,20 @@ public class AdminQuestionController {
         this.questionService = questionService;
     }
 
+    @PostMapping("/topics/{topicId}/questions")
+    @ResponseStatus(HttpStatus.CREATED)
+    public QuestionResponse createForTopic(
+            @PathVariable Long topicId,
+            @Valid @RequestBody QuestionRequest request) {
+        return questionService.createForTopic(topicId, request);
+    }
+
     @PostMapping("/subtopics/{subtopicId}/questions")
     @ResponseStatus(HttpStatus.CREATED)
-    public QuestionResponse create(
+    public QuestionResponse createForSubtopic(
             @PathVariable Long subtopicId,
             @Valid @RequestBody QuestionRequest request) {
-        return questionService.create(subtopicId, request);
+        return questionService.createForSubtopic(subtopicId, request);
     }
 
     @PutMapping("/questions/{questionId}")

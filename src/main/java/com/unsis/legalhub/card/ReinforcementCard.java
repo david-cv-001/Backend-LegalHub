@@ -1,6 +1,7 @@
 package com.unsis.legalhub.card;
 
 import com.unsis.legalhub.subtopic.Subtopic;
+import com.unsis.legalhub.topic.Topic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -23,8 +24,12 @@ public class ReinforcementCard {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "subtopic_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "topic_id")
+    private Topic topic;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subtopic_id")
     private Subtopic subtopic;
 
     @Column(nullable = false, length = 150)
@@ -40,6 +45,12 @@ public class ReinforcementCard {
     private Instant updatedAt;
 
     public ReinforcementCard() {
+    }
+
+    public ReinforcementCard(Topic topic, String title, String description) {
+        this.topic = topic;
+        this.title = title;
+        this.description = description;
     }
 
     public ReinforcementCard(Subtopic subtopic, String title, String description) {
@@ -60,6 +71,7 @@ public class ReinforcementCard {
     }
 
     public Long getId() { return id; }
+    public Topic getTopic() { return topic; }
     public Subtopic getSubtopic() { return subtopic; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }

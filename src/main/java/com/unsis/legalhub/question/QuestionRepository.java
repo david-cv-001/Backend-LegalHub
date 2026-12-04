@@ -6,5 +6,7 @@ import java.util.List;
 
 public interface QuestionRepository extends JpaRepository<Question, Long> {
 
+    List<Question> findByTopicIdOrderByIdAsc(Long topicId);
+
     List<Question> findBySubtopicIdOrderByIdAsc(Long subtopicId);
 }

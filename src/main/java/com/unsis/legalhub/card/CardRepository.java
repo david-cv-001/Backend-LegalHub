@@ -6,5 +6,7 @@ import java.util.List;
 
 public interface CardRepository extends JpaRepository<ReinforcementCard, Long> {
 
+    List<ReinforcementCard> findByTopicIdOrderByIdAsc(Long topicId);
+
     List<ReinforcementCard> findBySubtopicIdOrderByIdAsc(Long subtopicId);
 }

@@ -1,6 +1,7 @@
 package com.unsis.legalhub.question;
 
 import com.unsis.legalhub.subtopic.Subtopic;
+import com.unsis.legalhub.topic.Topic;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -28,8 +29,12 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "subtopic_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "topic_id")
+    private Topic topic;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subtopic_id")
     private Subtopic subtopic;
 
     @Column(nullable = false, columnDefinition = "TEXT")
@@ -49,6 +54,12 @@ public class Question {
     private Instant updatedAt;
 
     public Question() {
+    }
+
+    public Question(Topic topic, String reagent, String explanation) {
+        this.topic = topic;
+        this.reagent = reagent;
+        this.explanation = explanation;
     }
 
     public Question(Subtopic subtopic, String reagent, String explanation) {
@@ -85,6 +96,7 @@ public class Question {
     }
 
     public Long getId() { return id; }
+    public Topic getTopic() { return topic; }
     public Subtopic getSubtopic() { return subtopic; }
     public String getReagent() { return reagent; }
     public void setReagent(String reagent) { this.reagent = reagent; }

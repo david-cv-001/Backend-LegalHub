@@ -5,6 +5,8 @@ import com.unsis.legalhub.card.dto.CardResponse;
 import com.unsis.legalhub.common.exception.NotFoundException;
 import com.unsis.legalhub.subtopic.Subtopic;
 import com.unsis.legalhub.subtopic.SubtopicRepository;
+import com.unsis.legalhub.topic.Topic;
+import com.unsis.legalhub.topic.TopicRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,15 +14,32 @@ import org.springframework.transaction.annotation.Transactional;
 public class CardService {
 
     private final CardRepository cardRepository;
+    private final TopicRepository topicRepository;
     private final SubtopicRepository subtopicRepository;
 
-    public CardService(CardRepository cardRepository, SubtopicRepository subtopicRepository) {
+    public CardService(
+            CardRepository cardRepository,
+            TopicRepository topicRepository,
+            SubtopicRepository subtopicRepository) {
         this.cardRepository = cardRepository;
+        this.topicRepository = topicRepository;
         this.subtopicRepository = subtopicRepository;
     }
 
     @Transactional
-    public CardResponse create(Long subtopicId, CardRequest request) {
+    public CardResponse createForTopic(Long topicId, CardRequest request) {
+        Topic topic = topicRepository.findById(topicId)
+                .orElseThrow(() -> new NotFoundException("Topic not found"));
+
+        ReinforcementCard card = new ReinforcementCard(
+                topic,
+                request.title().trim(),
+                request.description().trim());
+        return CardResponse.from(cardRepository.save(card));
+    }
+
+    @Transactional
+    public CardResponse createForSubtopic(Long subtopicId, CardRequest request) {
         Subtopic subtopic = subtopicRepository.findById(subtopicId)
                 .orElseThrow(() -> new NotFoundException("Subtopic not found"));
 
@@ -38,7 +57,7 @@ public class CardService {
 
         card.setTitle(request.title().trim());
         card.setDescription(request.description().trim());
-        return CardResponse.from(cardRepository.save(card));
+        return CardResponse.from(cardRepository.saveAndFlush(card));
     }
 
     @Transactional

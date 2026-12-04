@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/units/{unitId}/subtopics")
+@RequestMapping("/api/v1")
 public class SubtopicController {
 
     private final SubtopicService subtopicService;
@@ -18,8 +18,13 @@ public class SubtopicController {
         this.subtopicService = subtopicService;
     }
 
-    @GetMapping
-    public List<SubtopicResponse> findByUnitId(@PathVariable Long unitId) {
-        return subtopicService.findByUnitId(unitId);
+    @GetMapping("/topics/{topicId}/subtopics")
+    public List<SubtopicResponse> findByTopicId(@PathVariable Long topicId) {
+        return subtopicService.findByTopicId(topicId);
+    }
+
+    @GetMapping("/subtopics/{subtopicId}")
+    public SubtopicResponse findById(@PathVariable Long subtopicId) {
+        return subtopicService.findById(subtopicId);
     }
 }

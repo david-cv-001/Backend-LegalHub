@@ -1,6 +1,6 @@
 package com.unsis.legalhub.subtopic;
 
-import com.unsis.legalhub.unit.Unit;
+import com.unsis.legalhub.topic.Topic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,8 +24,8 @@ public class Subtopic {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "unit_id", nullable = false)
-    private Unit unit;
+    @JoinColumn(name = "topic_id", nullable = false)
+    private Topic topic;
 
     @Column(nullable = false, length = 20)
     private String code;
@@ -42,8 +42,8 @@ public class Subtopic {
     public Subtopic() {
     }
 
-    public Subtopic(Unit unit, String code, String title) {
-        this.unit = unit;
+    public Subtopic(Topic topic, String code, String title) {
+        this.topic = topic;
         this.code = code;
         this.title = title;
     }
@@ -63,12 +63,12 @@ public class Subtopic {
         return id;
     }
 
-    public Unit getUnit() {
-        return unit;
+    public Topic getTopic() {
+        return topic;
     }
 
-    public void setUnit(Unit unit) {
-        this.unit = unit;
+    public void setTopic(Topic topic) {
+        this.topic = topic;
     }
 
     public String getCode() {

@@ -1,7 +1,7 @@
 package com.unsis.legalhub.content.dto;
 
+import com.unsis.legalhub.content.Content;
 import com.unsis.legalhub.content.MediaType;
-import com.unsis.legalhub.content.SubtopicContent;
 
 import java.time.Instant;
 
@@ -14,7 +14,7 @@ public record ContentResponse(
         MediaType mediaType,
         Instant updatedAt
 ) {
-    public static ContentResponse from(SubtopicContent content) {
+    public static ContentResponse from(Content content) {
         return new ContentResponse(
                 content.getId(),
                 content.getHtmlBody(),

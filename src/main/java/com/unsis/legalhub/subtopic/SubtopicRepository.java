@@ -8,16 +8,16 @@ import java.util.List;
 
 public interface SubtopicRepository extends JpaRepository<Subtopic, Long> {
 
-    List<Subtopic> findByUnitId(Long unitId);
+    List<Subtopic> findByTopicId(Long topicId);
 
     @Query(value = """
             SELECT * FROM subtopics
-            WHERE unit_id = :unitId
+            WHERE topic_id = :topicId
             ORDER BY string_to_array(code, '.')::int[]
             """, nativeQuery = true)
-    List<Subtopic> findByUnitIdOrdered(@Param("unitId") Long unitId);
+    List<Subtopic> findByTopicIdOrdered(@Param("topicId") Long topicId);
 
-    boolean existsByUnitIdAndCode(Long unitId, String code);
+    boolean existsByTopicIdAndCode(Long topicId, String code);
 
-    boolean existsByUnitIdAndCodeAndIdNot(Long unitId, String code, Long id);
+    boolean existsByTopicIdAndCodeAndIdNot(Long topicId, String code, Long id);
 }

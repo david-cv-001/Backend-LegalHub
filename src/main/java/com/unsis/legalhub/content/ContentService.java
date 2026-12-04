@@ -11,6 +11,8 @@ import com.unsis.legalhub.question.QuestionRepository;
 import com.unsis.legalhub.question.dto.QuestionResponse;
 import com.unsis.legalhub.subtopic.Subtopic;
 import com.unsis.legalhub.subtopic.SubtopicRepository;
+import com.unsis.legalhub.topic.Topic;
+import com.unsis.legalhub.topic.TopicRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,16 +22,19 @@ import java.util.List;
 @Service
 public class ContentService {
 
+    private final TopicRepository topicRepository;
     private final SubtopicRepository subtopicRepository;
-    private final SubtopicContentRepository contentRepository;
+    private final ContentRepository contentRepository;
     private final CardRepository cardRepository;
     private final QuestionRepository questionRepository;
 
     public ContentService(
+            TopicRepository topicRepository,
             SubtopicRepository subtopicRepository,
-            SubtopicContentRepository contentRepository,
+            ContentRepository contentRepository,
             CardRepository cardRepository,
             QuestionRepository questionRepository) {
+        this.topicRepository = topicRepository;
         this.subtopicRepository = subtopicRepository;
         this.contentRepository = contentRepository;
         this.cardRepository = cardRepository;
@@ -37,10 +42,9 @@ public class ContentService {
     }
 
     @Transactional(readOnly = true)
-    public ContentAggregateResponse getAggregate(Long subtopicId) {
-        if (!subtopicRepository.existsById(subtopicId)) {
-            throw new NotFoundException("Subtopic not found");
-        }
+    public ContentAggregateResponse getSubtopicAggregate(Long subtopicId) {
+        Subtopic subtopic = subtopicRepository.findById(subtopicId)
+                .orElseThrow(() -> new NotFoundException("Subtopic not found"));
 
         ContentResponse content = contentRepository.findBySubtopicId(subtopicId)
                 .map(ContentResponse::from)
@@ -54,18 +58,59 @@ public class ContentService {
                 .map(QuestionResponse::from)
                 .toList();
 
-        return new ContentAggregateResponse(subtopicId, content, cards, questions);
+        return new ContentAggregateResponse(
+                subtopic.getTopic().getId(),
+                subtopicId,
+                content,
+                cards,
+                questions);
+    }
+
+    @Transactional(readOnly = true)
+    public ContentAggregateResponse getTopicAggregate(Long topicId) {
+        if (!topicRepository.existsById(topicId)) {
+            throw new NotFoundException("Topic not found");
+        }
+
+        ContentResponse content = contentRepository.findByTopicId(topicId)
+                .map(ContentResponse::from)
+                .orElse(null);
+
+        List<CardResponse> cards = cardRepository.findByTopicIdOrderByIdAsc(topicId).stream()
+                .map(CardResponse::from)
+                .toList();
+
+        List<QuestionResponse> questions = questionRepository.findByTopicIdOrderByIdAsc(topicId).stream()
+                .map(QuestionResponse::from)
+                .toList();
+
+        return new ContentAggregateResponse(topicId, null, content, cards, questions);
     }
 
     @Transactional
-    public ContentResponse upsert(Long subtopicId, ContentRequest request) {
+    public ContentResponse upsertForSubtopic(Long subtopicId, ContentRequest request) {
         Subtopic subtopic = subtopicRepository.findById(subtopicId)
                 .orElseThrow(() -> new NotFoundException("Subtopic not found"));
 
-        validateMedia(request);
+        Content content = contentRepository.findBySubtopicId(subtopicId)
+                .orElseGet(() -> new Content(subtopic));
 
-        SubtopicContent content = contentRepository.findBySubtopicId(subtopicId)
-                .orElseGet(() -> new SubtopicContent(subtopic));
+        return save(content, request);
+    }
+
+    @Transactional
+    public ContentResponse upsertForTopic(Long topicId, ContentRequest request) {
+        Topic topic = topicRepository.findById(topicId)
+                .orElseThrow(() -> new NotFoundException("Topic not found"));
+
+        Content content = contentRepository.findByTopicId(topicId)
+                .orElseGet(() -> new Content(topic));
+
+        return save(content, request);
+    }
+
+    private ContentResponse save(Content content, ContentRequest request) {
+        validateMedia(request);
 
         content.setHtmlBody(request.htmlBody().trim());
         content.setApaReferences(normalizeOptional(request.apaReferences()));
@@ -78,7 +123,7 @@ public class ContentService {
             content.setMediaUrl(request.mediaUrl().trim());
         }
 
-        return ContentResponse.from(contentRepository.save(content));
+        return ContentResponse.from(contentRepository.saveAndFlush(content));
     }
 
     private void validateMedia(ContentRequest request) {

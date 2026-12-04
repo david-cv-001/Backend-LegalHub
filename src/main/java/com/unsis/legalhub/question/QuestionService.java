@@ -7,6 +7,8 @@ import com.unsis.legalhub.question.dto.QuestionRequest;
 import com.unsis.legalhub.question.dto.QuestionResponse;
 import com.unsis.legalhub.subtopic.Subtopic;
 import com.unsis.legalhub.subtopic.SubtopicRepository;
+import com.unsis.legalhub.topic.Topic;
+import com.unsis.legalhub.topic.TopicRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,21 +18,34 @@ import java.util.List;
 public class QuestionService {
 
     private final QuestionRepository questionRepository;
+    private final TopicRepository topicRepository;
     private final SubtopicRepository subtopicRepository;
 
-    public QuestionService(QuestionRepository questionRepository, SubtopicRepository subtopicRepository) {
+    public QuestionService(
+            QuestionRepository questionRepository,
+            TopicRepository topicRepository,
+            SubtopicRepository subtopicRepository) {
         this.questionRepository = questionRepository;
+        this.topicRepository = topicRepository;
         this.subtopicRepository = subtopicRepository;
     }
 
     @Transactional
-    public QuestionResponse create(Long subtopicId, QuestionRequest request) {
+    public QuestionResponse createForTopic(Long topicId, QuestionRequest request) {
+        Topic topic = topicRepository.findById(topicId)
+                .orElseThrow(() -> new NotFoundException("Topic not found"));
+        return create(new Question(topic, request.reagent().trim(), request.explanation().trim()), request);
+    }
+
+    @Transactional
+    public QuestionResponse createForSubtopic(Long subtopicId, QuestionRequest request) {
         Subtopic subtopic = subtopicRepository.findById(subtopicId)
                 .orElseThrow(() -> new NotFoundException("Subtopic not found"));
+        return create(new Question(subtopic, request.reagent().trim(), request.explanation().trim()), request);
+    }
 
+    private QuestionResponse create(Question question, QuestionRequest request) {
         validateOptions(request.options());
-
-        Question question = new Question(subtopic, request.reagent().trim(), request.explanation().trim());
         question.replaceOptions(toOptions(request.options()));
         return QuestionResponse.from(questionRepository.save(question));
     }
