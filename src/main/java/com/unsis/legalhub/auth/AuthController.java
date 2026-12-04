@@ -3,6 +3,7 @@ package com.unsis.legalhub.auth;
 import com.unsis.legalhub.auth.dto.LoginRequest;
 import com.unsis.legalhub.auth.dto.LoginResponse;
 import com.unsis.legalhub.auth.dto.MeResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -29,6 +30,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
+    @SecurityRequirement(name = "bearerAuth")
     public MeResponse me() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication == null ? "" : authentication.getName();
